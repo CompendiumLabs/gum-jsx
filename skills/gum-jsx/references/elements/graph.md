@@ -145,6 +145,84 @@ return (
 
 ---
 
+<a id="GraphGroup"></a>
+
+## GraphGroup
+
+| Property | Default | Meaning |
+|---|---|---|
+| `clip` | `false` | Clip grouped children to the enclosing graph area |
+| `interactive-only` | `false` | Omit the entire group from static exports and inferred data limits |
+
+**GraphGroup** bundles geometry marks and positioned annotations into a single
+element while keeping the enclosing [Graph](graph.md#Graph), [Plot](plotting.md#Plot),
+[BarPlot](plotting.md#BarPlot), or [Network](networks.md#Network) data coordinate system and
+projection.
+
+Unlike [Group](layout.md#Group), which establishes a new `[0, 1]` fractional canvas,
+**GraphGroup** shares its parent's exact coordinate frame:
+
+- Marks such as [Line](geometry.md#Line), [Polyline](geometry.md#Polyline), and [Arrow](geometry.md#Arrow)
+  continue to map data coordinates and contribute to automatic `xlim` and `ylim`
+  inference on the enclosing graph.
+- Positioned children (`pos={[x, y]}` or projected records such as
+  `pos={{theta, r}}`) place [Text](text.md#Text), [Box](layout.md#Box), or math labels in
+  the same data space, and [Interact](layout.md#Interact) `handle` grips retain their
+  data-coordinate bindings.
+- Style props set on **GraphGroup** (`stroke`, `stroke-width`, `fill`, `color`,
+  `font-size`, `opacity`) inherit to every mark and annotation inside it.
+
+This makes **GraphGroup** ideal as the root element of reusable composite
+components—such as circuit symbols, dimension callouts, or labeled vectors—so
+callers can pass style overrides, `clip`, `id`, `debug`, or `interactive-only`
+to the component as a single unit.
+
+**GraphGroup** must be placed inside a coordinate container (or another
+**GraphGroup**). Because it shares the parent coordinate canvas directly, do not
+set `pos`, `anchor`, `handle`, `width`, `height`, `aspect`, or `fit` on
+**GraphGroup** itself; size or position its children instead.
+
+<a id="GraphGroup-example"></a>
+
+### Example
+
+```jsx
+// A reusable component combining data-space geometry and a positioned label.
+const Resistor = ({ x1, x2, y, label, ...props }) => {
+  const lead = (x2 - x1 - 1.2) / 2
+  const x0 = x1 + lead
+  const zig = range(0, 6).map(i => [
+    x0 + 0.1 + i * 0.2,
+    y + (i % 2 === 0 ? 0.22 : -0.22),
+  ])
+  return (
+    <GraphGroup stroke-width={px(2)} fill={none} {...props}>
+      <Polyline points={[[x1, y], [x0, y], ...zig, [x2 - lead, y], [x2, y]]} />
+      <Frame
+        pos={[(x1 + x2) / 2, y + 0.55]}
+        padding={[em(0.35), em(0.12)]}
+        background={white}
+        border-radius={em(0.2)}
+      >
+        <Text font-size={em(0.85)}>{label}</Text>
+      </Frame>
+    </GraphGroup>
+  )
+}
+
+return (
+  <Box font-size={px(17)} padding={em(0.75)}>
+    <Graph width={px(420)} height={px(180)} xlim={[0, 6]} ylim={[-1, 1.4]}>
+      <Resistor x1={0.4} x2={2.9} y={0} label="R1 = 10 kΩ" stroke={blue} color={blue} />
+      <Resistor x1={3.1} x2={5.6} y={0} label="R2 = 20 kΩ" stroke={green} color={green} />
+      <Circle pos={[3, 0]} width={px(7)} fill={slate} stroke={none} />
+    </Graph>
+  </Box>
+)
+```
+
+---
+
 <a id="Axis"></a>
 
 ## Axis

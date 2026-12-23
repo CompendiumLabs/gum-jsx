@@ -37,6 +37,7 @@ Each entry includes its runnable JSX example.
 ## Graph and manual axes
 
 - [Graph](elements/graph.md#Graph) — A finite canvas with data coordinates and an optional projection.
+- [GraphGroup](elements/graph.md#GraphGroup) — A transparent container that groups marks and positioned annotations in an enclosing Graph or Plot coordinate frame.
 - [Axis](elements/graph.md#Axis) — An axis occupies the graph frame; ticks and labels extend outside it.
 - [HAxis](elements/graph.md#HAxis) — HAxis draws a baseline, ticks, and labels.
 - [VAxis](elements/graph.md#VAxis) — VAxis draws a baseline, ticks, and labels.

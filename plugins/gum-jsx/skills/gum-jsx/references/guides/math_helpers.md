@@ -29,9 +29,10 @@ gaps. Trigonometric functions take radians.
 
 ## Reductions
 
-`sum`, `prod`, `mean`, `min`, and `max` take an array and skip null/undefined.
-NaN and Infinity remain numeric data. `minimum` and `maximum` take separate
-arguments: `maximum(1, 4, 2)` is `4`; `max([1, 4, 2])` is also `4`.
+`sum`, `prod`, and `mean` take an array and skip null/undefined. `min` and `max`
+accept either one numeric iterable or separate scalar arguments (and also skip
+null/undefined): `max([1, 4, 2])` and `max(1, 4, 2)` are both `4`. `minimum` and
+`maximum` remain variadic aliases. NaN and Infinity remain numeric data.
 
 | Call | Result |
 | --- | --- |
