@@ -64,6 +64,7 @@ Each entry includes its runnable JSX example.
 - [Grid](elements/layout.md#Grid) — Arrange children row by row with column widths shared across every row.
 - [Group](elements/layout.md#Group) — A finite canvas for independently positioned children.
 - [HStack](elements/layout.md#HStack) — Arrange child elements left to right with flex sizing and alignment.
+- [Interact](elements/layout.md#Interact) — Make a drawing with adjustable numeric parameters and optional drag handles.
 - [Overlay](elements/layout.md#Overlay) — Place positioned decorations over a measured base child.
 - [Page](elements/layout.md#Page) — Define one output page with explicit or content-based dimensions, independent of format.
 - [Rotate](elements/layout.md#Rotate) — Rotate a measured child around a chosen alignment point.
@@ -111,7 +112,9 @@ Each entry includes its runnable JSX example.
 
 ## Networks elements
 
+- [Cluster](elements/networks.md#Cluster) — Group nodes into a titled, bordered subgraph inside Flow.
 - [Edge](elements/networks.md#Edge) — A connection rendered with Arrow's shaft, heads, and paint options.
+- [Flow](elements/networks.md#Flow) — Automatically rank, order, cluster, and connect identified elements.
 - [Network](elements/networks.md#Network) — Network lays out and places its nodes before connecting them with Edge.
 - [Node](elements/networks.md#Node) — A compact TextFrame with a centered placement anchor: the conventional labeled node.
 

@@ -79,6 +79,94 @@ return <Box fit padding={em(1.5)} color={slate}>
 
 ---
 
+<a id="bezier_handles"></a>
+
+## Bézier handles
+
+Drag either blue control point in Studio, then move `t` in **Params**.
+Each blue dot divides an edge of the control polygon in the same proportion
+`t`. Repeating the operation gives two red dots, then the point on the curve.
+This is de Casteljau’s algorithm.
+
+The two handles share a [Graph](../elements/graph.md#Graph). Each direct binding
+sets just one pair of coordinates. The [Interact](../elements/layout.md#Interact)
+redraws the entire construction from those values.
+
+To animate the same drawing, replace the first `return (` with `const demo = (`
+and append the following [Video](../elements/video.md#Video).
+
+```jsx
+return (
+  <Video
+    size={[792, 504]}
+    fps={25}
+    duration={4}
+    frame={({ frame }) => demo.render({ t: frame / 99 })}
+  />
+)
+```
+
+<a id="bezier_handles-example"></a>
+
+### Example
+
+```jsx
+// Drag the two control points and vary t to trace a cubic Bézier curve.
+const blend = ([x, y], [u, v], t) => [x + t * (u - x), y + t * (v - y)]
+const next = (points, t) => points.slice(1).map((p, i) => blend(points[i], p, t))
+
+return (
+  <Interact
+    params={{
+      t: { value: 0.7, min: 0, max: 1, step: 0.01 },
+      x1: { value: 2, min: 0, max: 10 },
+      y1: { value: 5, min: 0, max: 6 },
+      x2: { value: 8, min: 0, max: 10 },
+      y2: { value: 1, min: 0, max: 6 },
+    }}
+    render={({ t, x1, y1, x2, y2 }) => {
+      const controls = [[0, 1], [x1, y1], [x2, y2], [10, 5]]
+      const a = next(controls, t)
+      const b = next(a, t)
+      const curve = u => next(next(next(controls, u), u), u)[0]
+      return (
+        <Page width={px(792)} height={px(504)}>
+          <Graph xlim={[-0.5, 10.5]} ylim={[-0.5, 6.5]}>
+            <Mesh2D xlim={[0, 10]} ylim={[0, 6]} stroke={lightgray} />
+            <Polyline points={controls} fill={none} stroke={gray} stroke-width={px(2)} />
+            {[a, b].map((points, i) => (
+              <>
+                <Polyline points={points} fill={none} stroke={[blue, red][i]} stroke-width={px(2)} />
+                <Points points={points} point-size={px(9)} fill={[blue, red][i]} stroke={none} />
+              </>
+            ))}
+            <Polyline points={linspace(0, 1, 129).map(curve)} fill={none} stroke={slate} stroke-width={px(4)} />
+            <Points points={controls} point-size={px(12)} fill={slate} stroke={none} />
+            <Circle
+              pos={controls[1]} width={px(16)} fill={blue} stroke={none}
+              handle={["x1", "y1"]}
+            />
+            <Circle
+              pos={controls[2]} width={px(16)} fill={blue} stroke={none}
+              handle={["x2", "y2"]}
+            />
+            <Circle
+              pos={curve(t)} width={px(20)} fill={red} stroke={white} stroke-width={px(3)}
+              handle={([x, _]) => ({ t: x/10 })}
+            />
+            <Text pos={[0, 6]} anchor="start" font-family={mono} font-size={px(20)}>
+              {`t = ${t.toFixed(2)}`}
+            </Text>
+          </Graph>
+        </Page>
+      )
+    }}
+  />
+)
+```
+
+---
+
 <a id="cell_diagram"></a>
 
 ## Anatomy of a Cell
@@ -449,6 +537,201 @@ return (
 
 ---
 
+<a id="circle_area"></a>
+
+## The area of a circle
+
+In Studio, open **Params** and advance `page` from 1 to 3. Increase `pairs`
+on the last page. The curved edges flatten as the sectors get thinner, giving
+a rectangle of width πr and height r.
+
+The [Interact](../elements/layout.md#Interact) shows one step at a time.
+For a three-page PDF or PPTX, replace `return story` with the following code.
+Each call returns an ordinary [Page](../elements/layout.md#Page), so the
+[Document](../elements/layout.md#Document) keeps the same sector count
+on every slide.
+
+```jsx
+return (
+  <Document title="The area of a circle">
+    {[1, 2, 3].map(page => story.render({ page }))}
+  </Document>
+)
+```
+
+<a id="circle_area-example"></a>
+
+### Example
+
+```jsx
+// Step through a circle-area proof, then increase the number of sector pairs.
+const story = (
+  <Interact
+    params={{
+      page: { value: 1, min: 1, max: 3, step: 1 },
+      pairs: { value: 8, min: 3, max: 48, step: 1 },
+    }}
+    render={({ page, pairs }) => {
+      const titles = ["Slice the disk", "Separate the sectors", "Interleave the rows"]
+      const captions = [
+        `The ${2 * pairs} sectors have the same area and radius r.`,
+        "Each row carries half the circumference, πr.",
+        "As the slices get thinner, the shape approaches a rectangle of area πr × r.",
+      ]
+
+      // A unit sector has half-chord h and its chord sits d from the tip.
+      const angle = pi / pairs
+      const h = sin(angle / 2)
+      const d = cos(angle / 2)
+      const sector = i => {
+        const sign = i % 2 ? -1 : 1
+        const center = page === 1 ? i * angle : sign * pi / 2
+        const x = page === 1 ? 0 : (i - pairs + 0.5) * h
+        const y = page === 1 ? 0 : sign * (page === 2 ? 0.1 : -d / 2)
+        const arc = linspace(-angle / 2, angle / 2, 17).map(a => [
+          x + cos(center + a),
+          y + sin(center + a),
+        ])
+        return (
+          <Polygon points={[[x, y], ...arc]} fill={i % 2 ? yellow : blue} stroke={white} />
+        )
+      }
+      return (
+        <Page width={px(800)} height={px(500)} font-size={px(19)} color={slate}>
+          <Group>
+            <Text pos={[0.05, 0.1]} anchor={["start", "center"]} font-size={px(32)} font-weight={bold}>
+              {titles[page - 1]}
+            </Text>
+            <Text pos={[0.95, 0.1]} anchor={["end", "center"]} font-family={mono}>
+              {`0${page} / 03`}
+            </Text>
+            <Graph pos={[0.5, 0.5]} width={0.9} height={0.72} xlim={[-2.5, 2.5]} ylim={[-1.25, 1.25]}>
+              {range(2 * pairs).map(sector)}
+            </Graph>
+            <Text pos={[0.5, 0.92]}>{captions[page - 1]}</Text>
+          </Group>
+        </Page>
+      )
+    }}
+  />
+)
+
+return story
+```
+
+---
+
+<a id="iris"></a>
+
+## Iris
+
+Drag the **gold tip** around the center to twist the petals. Pull it
+outward to lengthen them. Drag the **turquoise dot** left or right to
+open or close the center.
+
+Each petal is a [SymLine](../elements/plotting.md#SymLine) that starts on
+the inner circle, reaches the outer radius at `t = 0.5`, then loops back.
+The next petal starts 10° farther around the circle. Try changing the sign
+of **phase** in Params to reverse the twist.
+
+Both handles use the same [Graph](../elements/graph.md#Graph) coordinates.
+The gold tip updates two [Interact](../elements/layout.md#Interact)
+parameters together. `atan2(y, x)` gives the phase in radians and
+`hypot(x, y)` gives the outer radius. The turquoise dot sits at
+`[-inner, 0]`, so its updater only needs the horizontal coordinate.
+
+<a id="iris-example"></a>
+
+### Example
+
+```jsx
+// Drag the gold petal tip to twist and stretch the iris, or the turquoise dot to open its center.
+const paper = "#102640"
+const dawn = "#FFA769"
+const glow = "#FFF3BD"
+const tide = "#54DFD7"
+const petals = 36
+const xy = (r, a) => [r * cos(a), r * sin(a)]
+
+// Show the shared dimensions of all the petals.
+const Readout = ({ phase, outer, inner }) => (
+  <VStack width={em(17.2)} gap={em(1)}>
+    <Text font-family={mono} font-size={em(0.82)} color={tide}>02   /   POLAR STUDY</Text>
+    <Text font-weight={bold} font-size={em(3)}>Iris</Text>
+    <Box height={px(1)} background="#4A6473" />
+    {[
+      ["Phase", phase.toFixed(1) + "°"],
+      ["Outer radius", outer.toFixed(2)],
+      ["Inner radius", inner.toFixed(2)],
+    ].map(([name, value]) => (
+      <HStack align="center">
+        <Text color="#C4D4D9" grow={1}>{name}</Text>
+        <Text font-family={mono}>{value}</Text>
+      </HStack>
+    ))}
+    <Box height={px(1)} background="#4A6473" />
+    <Text font-size={em(0.86)} color={tide}>{`${petals} rotations of one curve`}</Text>
+  </VStack>
+)
+
+return (
+  <Interact
+    params={{
+      phase: { value: 24, min: -72, max: 72 },
+      outer: { value: 1.85, min: 1.25, max: 2.15 },
+      inner: { value: 0.39, min: 0.13, max: 0.85 },
+    }}
+    render={({ phase, outer, inner }) => {
+      const twist = phase * d2r
+      const tip = xy(outer, twist)
+
+      // Each petal reaches the outer radius halfway through its loop.
+      const point = (a, t) => {
+        const s = sin(pi * t)
+        const radius = inner + (outer - inner) * s ** 1.4
+        const angle = a + twist * s + 0.38 * sin(tau * t)
+        return xy(radius, angle)
+      }
+
+      return (
+        <Page width={px(960)} height={px(640)} background={paper} color={glow} font-size={px(18)}>
+          <Box padding={em(2)}>
+            <HStack align="center" gap={em(0.7)}>
+              <Readout phase={phase} outer={outer} inner={inner} />
+              <Graph grow={1} aspect={1} xlim={[-2.32, 2.32]} ylim={[-2.32, 2.32]}>
+                {range(petals).map(i => {
+                  const a = tau * i / petals
+                  const color = interp(tide, dawn, (1 + cos(a)) / 2)
+                  return (
+                    <SymLine f={t => point(a, t)} samples={121} stroke={color} stroke-width={px(1.7)} />
+                  )
+                })}
+                <SymLine f={t => point(0, t)} samples={121} stroke={glow} stroke-width={px(3.6)} />
+                <Line from={[0, 0]} to={tip} stroke={glow} stroke-dasharray={px(4)} />
+                <Circle pos={[0, 0]} width={px(5)} fill={glow} stroke={none} />
+                <Circle
+                  id="tip" pos={tip} width={px(16)} fill={glow} stroke={paper} stroke-width={px(2)}
+                  handle={([x, y]) => ({
+                    phase: x || y ? atan2(y, x) * r2d : phase,
+                    outer: hypot(x, y),
+                  })}
+                />
+                <Circle
+                  id="core" pos={[-inner, 0]} width={px(16)} fill={tide} stroke={paper} stroke-width={px(2)}
+                  handle={([x]) => ({ inner: -x })}
+                />
+              </Graph>
+            </HStack>
+          </Box>
+        </Page>
+      )
+    }}
+  />
+)
+```
+
+---
+
 <a id="metal_grid"></a>
 
 ## Metal Grid
@@ -691,6 +974,64 @@ return (
       </Graph>
     </Frame>
   </Box>
+)
+```
+
+---
+
+<a id="panel_dimensions"></a>
+
+## Panel dimensions
+
+Drag the blue square at the top right to change the width and height in whole centimetres.
+The lower left stays at the origin. The [Graph](../elements/graph.md#Graph)
+uses equal horizontal and vertical scales so the proportions stay accurate.
+
+One [Interact](../elements/layout.md#Interact) binding maps the corner to
+`["width", "height"]`. The outline, dimension arrows and area all use those
+same measurements. The square uses `interactive-only` so it disappears
+when you export the drawing.
+
+<a id="panel_dimensions-example"></a>
+
+### Example
+
+```jsx
+// Drag the upper right corner. Each data unit represents one centimetre.
+return (
+  <Interact
+    params={{
+      width: { value: 110, min: 50, max: 140, step: 1 },
+      height: { value: 60, min: 25, max: 80, step: 1 },
+    }}
+    render={({ width, height }) => (
+      <Page width={px(720)} height={px(460)} font-size={px(19)} color={slate}>
+        <Graph xlim={[-30, 150]} ylim={[-25, 90]} stroke={slate}>
+          <Polygon
+            points={[[0, 0], [width, 0], [width, height], [0, height]]}
+            fill="#e4f0f7" stroke-width={px(2)}
+          />
+          <Text pos={[width / 2, height / 2]} font-size={em(1.35)} font-weight={bold}>
+            {`${(width * height / 10000).toFixed(3)} m²`}
+          </Text>
+          {[0, width].map(x => (
+            <Line from={[x, -2]} to={[x, -13]} stroke={gray} />
+          ))}
+          {[0, height].map(y => (
+            <Line from={[-2, y]} to={[-12, y]} stroke={gray} />
+          ))}
+          <Arrow from={[0, -9]} to={[width, -9]} start-head head-size={px(8)} />
+          <Arrow from={[-8, 0]} to={[-8, height]} start-head head-size={px(8)} />
+          <Text pos={[width / 2, -16]}>{`${width} cm`}</Text>
+          <Text pos={[-19, height / 2]}>{`${height} cm`}</Text>
+          <Square
+            pos={[width, height]} width={px(16)} fill={blue} stroke={white} stroke-width={px(2)}
+            handle={["width", "height"]} interactive-only
+          />
+        </Graph>
+      </Page>
+    )}
+  />
 )
 ```
 

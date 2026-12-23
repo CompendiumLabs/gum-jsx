@@ -95,7 +95,8 @@ world-map outlines.
 
 `center` and `rotate` solve different problems. Panning moves the finished
 projection and can crop its edges. It does not reveal the far side of an
-orthographic globe; use rotation to change which hemisphere faces the viewer.
+orthographic globe. Try [turning the globe](../gallery/maps.md#globe_drag)
+to see how `rotate` changes which hemisphere faces the viewer.
 Omit `center` to keep the fit target centered automatically. Albers USA has fixed
 center and rotation and uses data fitting rather than sphere fitting.
 

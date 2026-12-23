@@ -199,6 +199,10 @@ top-level collection, like [Video](video.md#Video), rather than a layout element
 its direct children must be Pages (including Slides), and it cannot be nested
 inside one.
 
+For a sequence generated from one [Interact](layout.md#Interact), map the page
+numbers to `model.render({ page })` and use the resulting pages as children.
+See [The area of a circle](../gallery/geometry.md#circle_area).
+
 Save the example as `talk.jsx` to export the entire document or one page:
 
 ```sh
@@ -452,10 +456,12 @@ Children paint in source order, so put backgrounds and connectors before labels.
 | Property | Default | Meaning |
 |---|---|---|
 | `clip` | `false` | Clip child paint to the **Group** rectangle |
+| `drag` | — | [Interact](layout.md#Interact) updater for displacement in fractions of the canvas width and height |
 
 | Direct child prop | Default | Meaning |
 |---|---|---|
 | `pos` | `[0, 0]` | Anchor location as `[x, y]` or `{x, y}` lengths; fractions use the whole **Group** |
+| `handle` | — | [Interact](layout.md#Interact) drag handle at a numeric fractional `pos` |
 | `anchor` | `"center"` with `pos`; `"start"` without | Point on the child's allocated rectangle placed at `pos` |
 | `width` / `height` | — | Child's preferred size; fractions use the whole **Group** |
 
@@ -632,6 +638,132 @@ to reduce its allocation.
     <Square width={px(40)} fill={blue} stroke={none} align-self="end" />
   </HStack>
 </TextFrame>
+```
+
+---
+
+<a id="Interact"></a>
+
+## Interact
+
+Return **Interact** at the top level. Open **Params** in Studio to change
+the inputs, or drag the blue bob in the preview. The CLI renders the drawing
+at its declared values.
+
+| Property | Default | Meaning |
+|---|---|---|
+| `params` | Required | Named numeric inputs, each with `value` and optional `min`, `max` and `step` |
+| `render` | Required | Function of the current values returning one Gum element |
+
+Set both bounds for a slider. A step counts from `min` or from zero if
+there is no lower bound. Choose a finite default within bounds and on the
+step grid. Studio previews each change and writes numeric `value` literals
+on release. Escape cancels the active edit. Write
+`value` after any spread, as in `{ ...bounds, value: 2 }`.
+
+If a gesture changes a computed value or would leave the saved drawing invalid,
+the whole change stays in preview. Use **Revert preview** to clear temporary
+changes. Exports use the saved source. Reloading discards previews.
+
+<a id="Interact-drag-a-canvas"></a>
+
+### Drag a canvas
+
+Give a canvas `drag={([dx, dy], start) => ...}` to start a gesture anywhere
+in its frame. The updater receives the total displacement since pointer down
+and returns the inputs to change. Both the coordinate frame and the starting
+values stay fixed throughout the gesture.
+
+- A [Group](layout.md#Group) uses fractions of its width and height, positive right and down.
+- A Cartesian [Graph](graph.md#Graph), [Plot](plotting.md#Plot), [BarPlot](plotting.md#BarPlot) or
+  [Network](networks.md#Network) uses data units, including axis flips and reversed
+  limits. Plot margins are outside the drag area.
+
+For example, `drag={([dx, dy]) => ({ cx: cx - dx, cy: cy - dy })}` pans a
+view centered at `[cx, cy]`. A positioned handle takes priority. Try
+[dragging the grid and the point](../guides/dragging.md).
+
+<a id="Interact-drag-a-positioned-element"></a>
+
+### Drag a positioned element
+
+Give a positioned child a `handle` to make the element itself draggable.
+Its size, fill, stroke and contents are ordinary Gum styles. You can grab
+anywhere on the element. The point passed to the updater follows its
+`pos`, so grabbing the edge of a node keeps that edge under the pointer.
+
+- `handle={["x", "y"]}` writes the two coordinates directly to the named
+  inputs. See [network routing](../gallery/networks.md#network_drag).
+- `handle={([x]) => ({ time: x })}` returns just the inputs to change.
+  The [curve probe](../gallery/plotting.md#plot_probe) ignores vertical
+  motion and computes the height from the curve.
+- `interactive-only` shows a positioned child only while dragging is
+  enabled in Studio. Use it for a control like the square in
+  [panel dimensions](../gallery/geometry.md#panel_dimensions). Ordinary
+  draggable elements remain visible in static output.
+
+The updater receives `([x, y], start)` in the same numeric units as `pos`.
+Use fractions in a [Group](layout.md#Group), as in the
+[space planner](../gallery/layout.md#space_planner), or data units in a
+Cartesian [Graph](graph.md#Graph), [Plot](plotting.md#Plot) or [Network](networks.md#Network) with
+fixed limits. Both `start` and the variables captured by the updater come
+from the beginning of the drag. To adjust values with the keyboard, use
+the fields or sliders in **Params**.
+
+The pendulum converts angle and length to a point. Dragging runs the inverse
+calculation using `atan2` and `hypot`. Omit `length` from the update to make
+the bob follow a circular arc. [Iris](../gallery/geometry.md#iris) uses a
+similar calculation to twist and stretch 36 petals with one drag. See
+[Bézier handles](../gallery/geometry.md#bezier_handles) for two independently
+draggable points.
+
+<a id="Interact-reusing-a-drawing"></a>
+
+### Reusing a drawing
+
+Assign the JSX to `const model = (...)`. Return `model` to keep it interactive,
+or call `model.render({ angle: 45 })` for a single pose. Overrides are snapped
+and clamped. Unspecified inputs retain their defaults.
+Generate random samples before constructing the model so that each call to
+`render` uses the same data throughout a drag.
+
+A [Video](video.md#Video) can call `model.render({ angle: 45 * sin(time) })` for
+each frame. For [slides](../gallery/geometry.md#circle_area), give `page` a
+`step` of `1` and return a [Page](layout.md#Page) or [Slide](text.md#Slide) from
+`render`. Map the desired page numbers into a [Document](layout.md#Document) to
+export the full sequence.
+
+<a id="Interact-example"></a>
+
+### Example
+
+```jsx
+// Drag the bob in Studio to change both length and angle.
+return (
+  <Interact
+    params={{
+      length: { value: 2, min: 0.5, max: 3 },
+      angle: { value: 30, min: -80, max: 80 },
+    }}
+    render={({ length, angle }) => {
+      const a = angle * d2r
+      const bob = [length * sin(a), -length * cos(a)]
+      return (
+        <Graph xlim={[-3.2, 3.2]} ylim={[-3.2, 0.4]} aspect={16 / 9}>
+          <Line from={[0, 0]} to={bob} stroke-width={px(2)} />
+          <Circle pos={[0, 0]} width={px(8)} fill={slate} />
+          <Circle
+            pos={bob} width={px(24)} fill={blue} stroke={none}
+            handle={([x, y]) => ({
+              length: hypot(x, y),
+              angle: x || y ? atan2(x, -y) * r2d : angle,
+            })}
+          />
+        </Graph>
+      )
+    }}
+  />
+)
 ```
 
 ---

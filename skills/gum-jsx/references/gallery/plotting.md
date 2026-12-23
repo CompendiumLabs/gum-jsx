@@ -77,6 +77,62 @@ See [BarPlot](../elements/plotting.md#BarPlot) for options.
 
 ---
 
+<a id="plot_probe"></a>
+
+## Curve probe
+
+Drag the orange point horizontally. A [Plot](../elements/plotting.md#Plot)
+with fixed limits maps the point back into seconds and amplitude. The
+[Interact](../elements/layout.md#Interact) inverse keeps only the time.
+The drawing computes the amplitude from the same function used by the curve,
+so the probe stays on the line even when the pointer moves vertically.
+
+The label flips its anchor halfway across the plot to keep its text inside
+the data rectangle.
+
+<a id="plot_probe-example"></a>
+
+### Example
+
+```jsx
+// Drag the orange point horizontally to read a value on the curve.
+const signal = x => 2 * sin(x) * exp(-x / 8)
+
+return (
+  <Interact
+    params={{ time: { value: 4.5, min: 0, max: 12, step: 0.1 } }}
+    render={({ time }) => {
+      const value = signal(time)
+      const point = [time, value]
+      const side = time < 6 ? "start" : "end"
+      return (
+        <Page width={px(760)} height={px(460)} font-size={px(18)}>
+          <Plot
+            title="Damped oscillation" xlabel="Time (s)" ylabel="Amplitude"
+            xlim={[0, 12]} ylim={[-2, 2.6]} grid
+          >
+            <SymLine fy={signal} xlim={[0, 12]} samples={241} stroke={blue} stroke-width={px(3)} />
+            <Line from={[time, 1.95]} to={point} stroke={slate} stroke-width={px(1.5)} />
+            <TextBox
+              pos={[time, 2.5]} anchor={[side, "start"]}
+              padding={em(0.35)} background={white} color={slate} font-family={mono}
+            >
+              {`${time.toFixed(1)} s, ${value.toFixed(2)}`}
+            </TextBox>
+            <Circle
+              pos={point} width={px(15)} fill="#ef702c" stroke={none}
+              handle={([x]) => ({ time: x })}
+            />
+          </Plot>
+        </Page>
+      )
+    }}
+  />
+)
+```
+
+---
+
 <a id="slick_bars"></a>
 
 ## Slick Bars

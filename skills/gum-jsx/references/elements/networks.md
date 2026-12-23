@@ -1,5 +1,61 @@
 # Networks elements
 
+<a id="Cluster"></a>
+
+## Cluster
+
+| Property | Default | Meaning |
+|---|---|---|
+| `children` | — | Member nodes and optional **Edge** declarations |
+| `title` | — | String, number, or element header placed at the top-start of the cluster |
+| `padding` | `em(0.9)` | Space around member nodes inside the cluster frame |
+| `border-width` | `px(1)` | Inside border thickness |
+| `border-color` | `"theme:border"` | Cluster border paint |
+| `border-radius` | `em(0.5)` | Rounded corner radius, as in **Box** |
+| `background` | — | Cluster background paint |
+
+**Cluster** groups member nodes into a contiguous visual stage inside
+[Flow](networks.md#Flow). Flow keeps a cluster's members together within each rank,
+reserves clearance for its `padding` and `title`, and draws the surrounding
+frame behind the nodes and edges.
+
+Style the generated header with `title-*` scoped props such as `title-color`,
+`title-font-size`, `title-background`, `title-padding`, and
+`title-border-radius`. Member nodes remain directly addressable by
+[Edge](networks.md#Edge) connections from inside or outside the cluster.
+
+<a id="Cluster-example"></a>
+
+### Example
+
+```jsx
+// Horizontal flow across two clustered stages with a feedback edge.
+<Box font-size={px(16)} padding={em(1)}>
+  <Flow direction="h" gap={em(1)} rank-gap={em(2.4)} stroke={slate} stroke-width={px(1.6)}>
+    <Cluster
+      title="Consensus" title-color={blue}
+      border-color={blue} background="#f4f8ff"
+    >
+      <Node id="leader" border-color={blue} background={white}>Leader</Node>
+      <Node id="quorum" border-color={blue} background={white}>Quorum</Node>
+    </Cluster>
+    <Cluster
+      title="Storage" title-color={green}
+      border-color={green} background="#f3fbf6"
+    >
+      <Node id="wal" border-color={green} background={white}>Memtable</Node>
+      <Node id="sst" border-color={green} background={white}>SSTables</Node>
+    </Cluster>
+    <Edge start="leader" end="quorum" label="replicate" />
+    <Edge start="quorum" end="leader" stroke-dasharray={[px(4), px(3)]} label="ack" />
+    <Edge start="leader" end="wal" />
+    <Edge start="wal" end="sst" label="flush" />
+  </Flow>
+</Box>
+```
+
+---
+
 <a id="Edge"></a>
 
 ## Edge
@@ -14,14 +70,18 @@
 | `curve` | `true` unless radius is set | Smooth route with endpoint tangents normal to the node boundaries |
 | `radius` | `0` | Rounded polyline corners in px/em/fractional lengths |
 | `gap` | `0` | Distance from each boundary to the arrow endpoint |
+| `label` | — | Measured string, number, or element badge placed along the route |
+| `side` | Automatic | Preferred outer bypass side in **Flow**: `"top"`, `"right"`, `"bottom"`, or `"left"` |
 | `start-head` / `end-head` | `false` / `true` | Arrowheads at the respective endpoints |
 | `head-size` | `px(9)` | Arrowhead length |
 
 A connection rendered with [Arrow](geometry.md#Arrow)'s shaft, heads, and paint options.
-It must be a direct child of [Network](networks.md#Network), where `start` and `end` resolve
+It must be a direct child of [Network](networks.md#Network) or [Flow](networks.md#Flow) (including
+inside a [Cluster](networks.md#Cluster)), where `start` and `end` resolve
 against the completed placements of identified elements, whether [Node](networks.md#Node)
 or anything else. Passing an element uses its ID; it does not add that element to
-the diagram.
+the diagram. Style an optional `label` badge with `label-*` scoped props such as
+`label-color`, `label-background`, `label-border-color`, and `label-border-radius`.
 
 Automatic sides face the other node, or the nearest intermediate waypoint when
 one is provided. Side names are local to each node, so a rotated node's `"top"`
@@ -76,6 +136,80 @@ placed node boundaries, regardless of the waypoint coordinate space.
 
 ---
 
+<a id="Flow"></a>
+
+## Flow
+
+| Property | Default | Meaning |
+|---|---|---|
+| `children` | — | Identified elements, **Cluster** subgraphs, and **Edge** connections |
+| `direction` | `"vertical"` | Main progression axis: `"vertical"`, `"horizontal"`, `"v"`, or `"h"` |
+| `reverse` | `false` | Reverse rank progression (bottom-to-top or right-to-left) |
+| `gap` | `em(1.25)` | Cross-axis gap between sibling nodes in the same rank |
+| `rank-gap` | `em(2.4)` | Main-axis gap between consecutive ranks |
+| `channel-gap` | `em(1.8)` | Spacing between parallel outer bypass corridors |
+| `border-radius` | `em(0.5)` | Default orthogonal bend radius, and outer frame radius when bordered |
+| `padding` | `0` | Outer frame padding, as in **Box** |
+| `background` | — | Outer background paint |
+| `border-width` / `border-color` | `0` / `"theme:border"` | Outer inside border |
+| `clip` | `false` | Clip painting to the outer frame |
+
+**Flow** measures its node subtrees and edge labels first, assigns hierarchical
+ranks from [Edge](networks.md#Edge) topology, packs [Cluster](networks.md#Cluster) subgraphs,
+and routes obstacle-avoiding connections automatically. Like [Node](networks.md#Node)
+inside [Network](networks.md#Network), any element with a nonempty `id` is a node,
+including rich cards containing [Latex](math.md#Latex) formulas or [Plot](plotting.md#Plot)
+charts.
+
+Feedback cycles are broken automatically during rank assignment while retaining
+their authored edge directions and arrowheads. Edges spanning adjacent ranks
+distribute their attachment ports along the facing boundaries; edges spanning
+multiple ranks or carrying an explicit `side` route cleanly through staggered
+outer bypass corridors without crossing intermediate nodes.
+
+Configure shared edge defaults with `edge-*` scoped props such as `edge-radius`,
+`edge-curve`, or `edge-head-size`; individual edges override them. Like Network,
+each Flow establishes its own ID scope: giving a nested Flow an `id` makes it a
+single node of an enclosing Flow or Network while keeping its inner IDs private.
+
+<a id="Flow-example"></a>
+
+### Example
+
+```jsx
+// Automatic ranking, a titled cluster, a measured edge label, and an outer skip corridor.
+<Box font-size={px(17)} padding={em(1)}>
+  <Flow direction="v" gap={em(1.1)} rank-gap={em(2.1)} stroke={slate} stroke-width={px(1.75)}>
+    <Node id="input" border-color={blue} background={white}>
+      Input tokens
+    </Node>
+    <Cluster
+      id="block" title="Transformer block"
+      title-color={blue} border-color={blue} background="#f5f9ff"
+    >
+      <Node id="attn" border-color={blue} background={white}>
+        Self-attention
+      </Node>
+      <Node id="ffn" border-color={green} background={white}>
+        Feed-forward
+      </Node>
+    </Cluster>
+    <Node id="output" border-color={slate} background={white}>
+      Logits
+    </Node>
+    <Edge start="input" end="attn" label="embed" />
+    <Edge start="attn" end="ffn" />
+    <Edge start="ffn" end="output" />
+    <Edge
+      start="input" end="output" side="right"
+      stroke={blue} stroke-dasharray={[px(5), px(4)]} label="residual"
+    />
+  </Flow>
+</Box>
+```
+
+---
+
 <a id="Network"></a>
 
 ## Network
@@ -88,6 +222,7 @@ placed node boundaries, regardless of the waypoint coordinate space.
 | `flip-x` / `flip-y` | `false` / `true` | Horizontal reversal and Cartesian y-up mapping |
 | `padding` | `0.2` | Fraction of each inferred span added on either side |
 | `clip` | `false` | Clip painting to the network canvas |
+| `drag` | — | [Interact](layout.md#Interact) updater for displacement in network coordinates |
 
 **Network** lays out and places its nodes before connecting them with
 [Edge](networks.md#Edge). Any element with an `id` is a node: a [Node](networks.md#Node) label,
@@ -95,6 +230,10 @@ a [Circle](geometry.md#Circle), an image, a stack, or a whole nested Network. Gi
 one a unique `id`, and use that ID in an edge's `start` and `end`. Edges may
 appear before their nodes in the source. Source order remains paint order; put
 edges first to paint them behind nodes.
+
+In an [Interact](layout.md#Interact), give a positioned node a `handle` and set
+fixed network limits. Dragging the node reroutes the edges, as in
+[network routing](../gallery/networks.md#network_drag).
 
 Edges meet the visible outline of boxes, frames, rectangles, squares, circles,
 and ellipses, including rounded corners. Every other element connects at the

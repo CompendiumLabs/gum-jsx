@@ -30,6 +30,17 @@ Document props supply shared page defaults; individual pages can override them.
 Export the complete document to PDF or PPTX, or select
 a page for an image with `--page 2`. Page replaces the former Svg element.
 
+For an adjustable drawing, return a top-level [Interact](references/elements/layout.md#Interact)
+with numeric `params` and a `render` function returning one element. Give each
+input a literal `value` and optional `min`, `max` and `step`. Studio exposes
+these in Params. Make a positioned child draggable with
+`handle={["x", "y"]}` or an updater like `handle={([x]) => ({ time: x })}`.
+Use `drag={([dx, dy], start) => ...}` on a canvas for total movement since
+pointer down in child coordinates (Group fractions or Cartesian data units).
+See [Dragging](references/guides/dragging.md) for panning under a point handle.
+Style the element itself. Add `interactive-only` to a positioned control
+to omit it from static output. Static output uses the defaults.
+
 Gum source runs as a function body, not an imported module. Do not put static
 imports in an evaluated `.jsx` file. JSX attribute dashes become underscores:
 `font-size` reaches a component as `font_size`. Use underscore keys in JavaScript
@@ -203,10 +214,10 @@ runnable JSX example.
 
 - [Guides](references/guides.md): the language, units, sizing, styles, helpers,
   fonts, math setup, and host rendering APIs.
-- [Elements by category](references/elements.md): layout, geometry, plotting,
+- [Element references](references/elements.md): layout, geometry, plotting,
   maps, networks, text, math, video, and external images, including `PngImage`.
 - [Gallery](references/gallery.md): complete figures and focused examples,
-  grouped by category. Start from a close example when it fits the request.
+  grouped by topic. Start from a close example when it fits the request.
 
 Useful starting points:
 
@@ -215,10 +226,12 @@ Useful starting points:
   [Stacks](references/guides/stack.md),
   [Box](references/elements/layout.md#Box), [Grid](references/elements/layout.md#Grid), and
   [Group](references/elements/layout.md#Group).
-- Plots: [Plot](references/elements/plotting.md#Plot), [Graph](references/elements/plotting.md#Graph),
+- Plots: start with [Plot](references/elements/plotting.md#Plot),
   [SymLine](references/elements/plotting.md#SymLine), and [BarPlot](references/elements/plotting.md#BarPlot).
-  Plot axes use linear scales. `bounds="frame"` sizes and aligns the data area;
+  Plot supplies linear axes, grids, and measured labels; `xaxis-at` and `yaxis-at`
+  place axes inside the frame. `bounds="frame"` sizes and aligns the data area;
   leave space for the labels and titles outside it.
+  Use [Graph](references/elements/graph.md#Graph) for custom coordinate compositions.
   [Projections](references/guides/projections.md) covers polar Graph callbacks
   and geographic marks. Supply explicit output limits and sampled paths.
 - Maps: [Making maps](references/guides/maps.md) walks through sources, styles,
@@ -228,10 +241,11 @@ Useful starting points:
   [map routes](references/gallery/maps.md#map_routes) for a sampled Arrow.
   [Filtering and bounds](references/gallery/maps.md#filtered_region) combines source
   `ids` selection with `bounds={[west, south, east, north]}`.
-- Diagrams: [Network](references/elements/networks.md#Network) connects named
-  [Node](references/elements/networks.md#Node) frames, or any element with an `id`, using
-  [Edge](references/elements/networks.md#Edge).
-  It does not automatically arrange nodes or avoid obstacles.
+- Diagrams: [Flow](references/elements/networks.md#Flow) automatically ranks, groups
+  ([Cluster](references/elements/networks.md#Cluster)), and routes connections between
+  [Node](references/elements/networks.md#Node) frames or any element with an `id` using
+  [Edge](references/elements/networks.md#Edge); [Network](references/elements/networks.md#Network)
+  connects explicitly positioned nodes.
   Use [Overlay](references/elements/layout.md#Overlay) for annotations around a measured base.
 - Text and math: [Text](references/elements/text.md#Text),
   [TitleFrame](references/elements/text.md#TitleFrame), [math authoring](references/guides/math.md),

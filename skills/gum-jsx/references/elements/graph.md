@@ -22,6 +22,7 @@ space for labels in the surrounding layout.
 | `flip-y` | `true` | Reverse vertical screen mapping for Cartesian y-up coordinates |
 | `padding` | `0` | Inferred-limit fractions: scalar, side/axis object, `[h, v]`, or `[t, b, l, r]` |
 | `clip` | `false` | Clip children to the graph frame |
+| `drag` | — | [Interact](layout.md#Interact) updater for displacement in Cartesian data units |
 | `projection` | None | Pure record-to-record callback returning `{x, y}` or `null`, or a core `Projection` |
 
 A finite canvas with a linear data coordinate system by default. **Graph** infers limits from
@@ -33,6 +34,12 @@ true. Descending limits also reverse an axis. padding is a dimensionless fractio
 of each inferred data span; explicit limits stay exact.
 Empty axes use [0,1]. A singleton expands by `max(0.5, 5% of its magnitude)`;
 explicit equal endpoints are errors.
+
+In an [Interact](layout.md#Interact), a direct child with numeric `pos` can declare
+a `handle`. Use fixed Cartesian limits so that dragging always maps back to
+the same data coordinates. Use `drag` on the graph to
+[pan the view](../guides/dragging.md). For a custom projection,
+put `drag` on a surrounding [Group](layout.md#Group) to get fractional movement.
 
 Padding uses the same side and axis shorthands as [Box](layout.md#Box): a scalar,
 `[h, v]`, `[t, b, l, r]`, or an object with `h`/`v`, `t`/`b`/`l`/`r`, or full
@@ -194,6 +201,11 @@ directional, labels-only, and scale-only variants. See
 
 Automatic 1/2/5 intervals need not include every endpoint; public linear_ticks
 and format_tick expose the helpers. Work is bounded to 10000 ticks.
+
+For date and clock axes, pass `time_ticks(lim)` or `time_range(...)` to ticks
+and use `format={value => format_time(value, "%b %Y")}` for labels.
+Limits and data coordinates use numeric milliseconds; see
+[Dates and times](../guides/time.md).
 
 Ticks and label descriptions are fixed at construction. A standalone **Axis** uses
 lim for generation and the ambient graph for mapping; provide matching limits,

@@ -10,9 +10,13 @@ Each entry includes its runnable JSX example.
 ## Geometry gallery
 
 - [Arrow caps and tips](gallery/geometry.md#arrow_caps) — The top row compares butt, round, and square caps on thick shafts.
+- [Bézier handles](gallery/geometry.md#bezier_handles) — Shape a cubic Bézier curve with draggable control points.
 - [Anatomy of a Cell](gallery/geometry.md#cell_diagram) — A labeled animal-cell schematic combines a lumpy membrane, nucleus, mitochondria, endoplasmic reticulum, and other organelles.
+- [The area of a circle](gallery/geometry.md#circle_area) — A three-step proof doubles as a slide deck.
+- [Iris](gallery/geometry.md#iris) — Drag two points to shape an iris made of 36 rotated petals.
 - [Metal Grid](gallery/geometry.md#metal_grid) — A luminous 9-by-16 tile matrix sits under a bright layered spline, inside nested dark frames.
 - [Neon Rose](gallery/geometry.md#neon_rose) — Layered spline strokes create a luminous rose with a spiral bud, curled petals, leaves, and small cross-shaped sparkles.
+- [Panel dimensions](gallery/geometry.md#panel_dimensions) — Resize a rectangular panel with dimension arrows and an area readout.
 - [Pendulum Physics](gallery/geometry.md#pendulum_physics) — A pendulum diagram with a clipped support, angle arc, equilibrium line, bob, force arrows, and equation of motion.
 - [Regular Polygons](gallery/geometry.md#polygon_slide) — Triangles through octagons are shown in two groups of three labeled cards.
 - [Set Theory](gallery/geometry.md#set_theory) — Two smaller elliptical regions lie inside the larger set A, with independently positioned labels.
@@ -28,6 +32,7 @@ Each entry includes its runnable JSX example.
 - [Clipped and unclipped canvases](gallery/layout.md#group_clip) — The root's fit prop hugs both panels and keeps them side by side at smaller sizes, including the padding that protects the intentionally unclipped artwork.
 - [Layout choices](gallery/layout.md#layout_choices) — Three identical-width rows show three explicit allocation policies.
 - [Positioned diagram](gallery/layout.md#positioned_diagram) — An HStack arranges three labeled Frame nodes and two connectors inside a Slide.
+- [Studio space planner](gallery/layout.md#space_planner) — Drag two walls independently to divide a studio into three rooms.
 - [Baselines, packing, and stretch](gallery/layout.md#stack_alignment) — TextBox and TextCol carry the available width through the surrounding document.
 - [Growth bases](gallery/layout.md#stack_basis) — Compare stack growth when children have different flex bases.
 - [Flex limits and shrinkage](gallery/layout.md#stack_flex) — The outer TextBox and nested TextCol components supply a shared width without repeating width declarations.
@@ -38,6 +43,7 @@ Each entry includes its runnable JSX example.
 
 - [Filtering and bounds](gallery/maps.md#filtered_region) — Filter country IDs while keeping a fixed longitude/latitude view.
 - [GeoJSON edge cases](gallery/maps.md#geojson_edges) — Show polygon holes, RFC 7946 winding, and two shapes meeting at the antimeridian.
+- [The first circumnavigation](gallery/maps.md#globe_drag) — Follow Magellan and Elcano on a draggable orthographic globe. Turn each marker toward you to read about the voyage.
 - [Projected city markers](gallery/maps.md#globe_markers) — Place city markers on an orthographic globe and omit points on the far side.
 - [Natural map sizes](gallery/maps.md#map_aspect) — Let framed maps derive their widths from a shared height.
 - [Map routes](gallery/maps.md#map_routes) — Nest a sampled Arrow, Points, and city labels directly inside GeoMap.
@@ -66,6 +72,7 @@ Each entry includes its runnable JSX example.
 - [Gum Rendering Core](gallery/networks.md#gum_core) — Gum JSX and TeX flow through a compact rendering core into SVG, PNG, and PDF.
 - [Macroeconomic Flows](gallery/networks.md#macro_economy) — Producers, consumers, government, and foreign trade form a four-sector flow schematic.
 - [Connections through layout](gallery/networks.md#network_connections) — Show how network edges meet the completed frames of varied nodes.
+- [Network routing](gallery/networks.md#network_drag) — Drag a node to reroute its three connections.
 - [Any element as a node](gallery/networks.md#network_shapes) — Connect shapes, stacks, and nested elements as network nodes.
 - [Transformer Architecture](gallery/networks.md#transformer) — Diagram the layers and repeated blocks of a decoder-only transformer.
 - [Unit Distance](gallery/networks.md#unit_distance) — A finite set of coefficient vectors in Q(i, ζ₃) produces a dense unit-distance graph.
@@ -74,6 +81,7 @@ Each entry includes its runnable JSX example.
 
 - [Axes with Arrows](gallery/plotting.md#axis_arrows) — A logarithmic curve with arrowheads on both directed axes.
 - [Regional changes](gallery/plotting.md#plot_bars) — Categorical ticks, positive and negative bars, and functional bar colors.
+- [Curve probe](gallery/plotting.md#plot_probe) — Drag a point along a damped wave to read its amplitude.
 - [Slick Bars](gallery/plotting.md#slick_bars) — Rounded bars, angled category labels, and percentage annotations form a styled bar chart.
 - [A slide with a plot](gallery/plotting.md#plot_slide) — A slide composes a measured title, figure, and caption at a stable type scale.
 - [Particle in a Box](gallery/plotting.md#particle_box) — Illustrate wavefunctions and energy states in an infinite square well.

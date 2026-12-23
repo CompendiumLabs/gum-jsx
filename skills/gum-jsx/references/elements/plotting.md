@@ -23,6 +23,9 @@ Compose graphable children with linear axes, grid lines, measured tick labels,
 axis titles, an optional legend, and an optional background. Limits follow
 [Graph](graph.md#Graph); inferred limits have no padding unless `padding` is supplied.
 
+For a draggable annotation, use [Interact](layout.md#Interact) with fixed limits and a
+`handle` on a direct child. See the [curve probe](../gallery/plotting.md#plot_probe).
+
 | Property | Default | Meaning |
 |---|---|---|
 | `coord` | Inferred | `[xmin, ymin, xmax, ymax]` shorthand for both limits |
@@ -44,6 +47,7 @@ axis titles, an optional legend, and an optional background. Limits follow
 | `border-width` | `px(0)` | Data-area border thickness |
 | `border-color` | `"theme:border"` | Data-area border paint |
 | `clip` | `true` | Clip data marks to the data area |
+| `drag` | — | [Drag the data area](../guides/dragging.md) in graph units, excluding the axes and margins |
 | `axis-*` / `xaxis-*` / `yaxis-*` | — | Flat **Axis** option overrides |
 | `tick-*` / `label-*` | — | Shared generated tick and label styles |
 | `title-*` / `xlabel-*` / `ylabel-*` | — | Generated title text options |
@@ -97,7 +101,11 @@ decorations, so leave a large enough `gap` or `padding` around the plot. The spa
 they need, including `margin`, is reported as the fragment's outset, and a hugging
 [Page](layout.md#Page) viewport grows to include it.
 
-This first version has linear scales. Log/date scales, minor ticks, label
+For date axes, use numeric `timestamp` coordinates, `time_ticks` or `time_range`
+for positions, and `format_time` through `xaxis-format` / `yaxis-format` for labels.
+See [Dates and times](../guides/time.md) for calendar ranges and examples.
+
+This first version has linear scales. Automatic scale selection, minor ticks, label
 collision avoidance, automatic legend extraction, and legend placement
 optimization are deferred. Use fewer ticks, shorter labels, or an axis rotate
 option for crowded categories.
@@ -161,6 +169,7 @@ SymLine inside Plot; sampled data can use
 |---|---|---|
 | `coord` | Inferred | `[xmin, ymin, xmax, ymax]` shorthand for both limits |
 | `xlim` / `ylim` | Inferred | Directed data limits |
+| `drag` | — | [Interact](layout.md#Interact) updater for displacement in data units inside the plot area |
 | `flip-x` / `flip-y` | `false` / `true` | Reverse horizontal or vertical screen mapping |
 | `padding` | `0` | Inferred-limit fractions: scalar, side/axis object, `[h, v]`, or `[t, b, l, r]` |
 | `values` | `[]` | Bar endpoints |

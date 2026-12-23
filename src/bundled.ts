@@ -3,6 +3,7 @@
 import * as core from '@gum-jsx/core'
 import * as math from '@gum-jsx/math'
 import * as maps from '@gum-jsx/maps'
+import * as net from '@gum-jsx/net'
 import * as png from '@gum-jsx/png'
 import * as pdf from '@gum-jsx/pdf'
 import * as mp4 from '@gum-jsx/mp4'
@@ -13,6 +14,7 @@ const libraries: Record<string, Record<string, unknown>> = {
   '@gum-jsx/core': core,
   '@gum-jsx/math': math,
   '@gum-jsx/maps': maps,
+  '@gum-jsx/net': net,
   '@gum-jsx/png': png,
   '@gum-jsx/pdf': pdf,
   '@gum-jsx/mp4': mp4,

@@ -10,6 +10,7 @@ Each page includes its runnable JSX example.
 - [Style](guides/style.md) — Explain which typography and paint properties inherit through containers.
 - [Themes](guides/themes.md) — Apply a light or dark theme to a complete figure.
 - [Units](guides/units.md) — Lengths accept numbers, helper calls, and unit strings.
+- [Dragging](guides/dragging.md) — Pan a plot with drag and move a point on it with handle.
 - [Fitting](guides/fitting.md) — Put fit on a composition that should scale as a complete drawing.
 - [Positioning](guides/positioning.md) — Place elements with pos and anchor in local or data coordinates.
 - [Stacks](guides/stack.md) — Explain flex sizing, wrapping, and alignment in HStack and VStack.
@@ -27,6 +28,7 @@ Each page includes its runnable JSX example.
 - [Math helpers](guides/math_helpers.md) — Math helpers are available directly in JSX and as named imports from gum-jsx-core.
 - [Random](guides/random.md) — Every evaluate(source, {seed?}) call starts its own random stream, with seed 42 by default.
 - [Rendering and embedding](guides/rendering.md) — Trace the path from source elements through layout fragments to SVG output.
+- [Dates and times](guides/time.md) — Generate calendar ranges and axis ticks, convert timestamps, and format date and clock labels.
 - [Vectors](guides/vectors.md) — Point and vector helpers are available in JSX and as named imports.
 
 ## External
