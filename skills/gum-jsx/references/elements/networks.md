@@ -14,10 +14,10 @@
 | `border-radius` | `em(0.5)` | Rounded corner radius, as in **Box** |
 | `background` | — | Cluster background paint |
 
-**Cluster** groups member nodes into a contiguous visual stage inside
-[Flow](networks.md#Flow). Flow keeps a cluster's members together within each rank,
-reserves clearance for its `padding` and `title`, and draws the surrounding
-frame behind the nodes and edges.
+Place **Cluster** directly inside [Flow](networks.md#Flow). Its frame spans the ranks
+occupied by its members. Flow reserves room for the widest row of members,
+internal labels, title, padding and border. Font and paint props inherit to
+members. For a graph with its own layout and ID scope, use a nested Flow.
 
 Style the generated header with `title-*` scoped props such as `title-color`,
 `title-font-size`, `title-background`, `title-padding`, and
@@ -64,12 +64,12 @@ Style the generated header with `title-*` scoped props such as `title-color`,
 |---|---|---|
 | `start` / `end` | Required | Element IDs, or elements with IDs |
 | `start-side` / `end-side` | Automatic | `"top"`, `"right"`, `"bottom"`, or `"left"` in each node's local frame |
-| `start-loc` / `end-loc` | `0.5` | Position along the chosen side, from zero to one |
-| `points` | `[]` | Intermediate route points in graph coordinates |
-| `space` | `"data"` | `"local"` makes numeric waypoints fractional layout lengths |
-| `curve` | `true` unless radius is set | Smooth route with endpoint tangents normal to the node boundaries |
-| `radius` | `0` | Rounded polyline corners in px/em/fractional lengths |
-| `gap` | `0` | Distance from each boundary to the arrow endpoint |
+| `start-loc` / `end-loc` | `0.5` in Network, distributed in Flow | Position along the chosen side, from zero to one |
+| `points` | `[]` | Intermediate points in **Network** |
+| `space` | `"data"` | In **Network**, `"local"` makes numeric waypoints fractional layout lengths |
+| `curve` | `true` in Network unless radius is set, `false` in Flow | Smooth route with endpoint tangents normal to the node boundaries |
+| `radius` | `0` in Network, `em(0.5)` in Flow | Rounded polyline corners in px/em/fractional lengths |
+| `gap` | `0` in Network, `px(2)` in Flow | Distance from each boundary to the arrow endpoint |
 | `label` | — | Measured string, number, or element badge placed along the route |
 | `side` | Automatic | Preferred outer bypass side in **Flow**: `"top"`, `"right"`, `"bottom"`, or `"left"` |
 | `start-head` / `end-head` | `false` / `true` | Arrowheads at the respective endpoints |
@@ -83,6 +83,15 @@ or anything else. Passing an element uses its ID; it does not add that element t
 the diagram. Style an optional `label` badge with `label-*` scoped props such as
 `label-color`, `label-background`, `label-border-color`, and `label-border-radius`.
 
+Flow distributes ports along the facing sides and routes long connections
+through outer lanes. Choose a lane with `side` across the direction of flow.
+Flow reserves space between ranks for measured labels and extra space beside
+a rank for loops. Edge labels inherit the edge style in both layouts.
+
+<a id="Edge-manual-routing-in-network"></a>
+
+### Manual routing in Network
+
 Automatic sides face the other node, or the nearest intermediate waypoint when
 one is provided. Side names are local to each node, so a rotated node's `"top"`
 rotates with its frame. Locations run left-to-right for top/bottom and top-to-bottom
@@ -95,8 +104,8 @@ selects a rounded polyline and adds short outward segments at its endpoints;
 an explicit `curve` takes precedence. **Edge** inherits Arrow's `tension`,
 `head-width`, `head-open`, `head-curve`, `head-barb`, and scoped head paint options.
 
-An edge with equal start/end IDs draws a self loop, by default from the right
-side to the top. Use side/location overrides and waypoints to choose another
+In Network, an edge with equal start/end IDs draws a self loop from the right
+side to the top by default. Use side/location overrides and waypoints to choose another
 route. Ordinary routes do not perform obstacle avoidance.
 
 Numeric waypoints use Network's data mapping, including axis reversal. px/em
@@ -142,35 +151,46 @@ placed node boundaries, regardless of the waypoint coordinate space.
 
 | Property | Default | Meaning |
 |---|---|---|
-| `children` | — | Identified elements, **Cluster** subgraphs, and **Edge** connections |
-| `direction` | `"vertical"` | Main progression axis: `"vertical"`, `"horizontal"`, `"v"`, or `"h"` |
-| `reverse` | `false` | Reverse rank progression (bottom-to-top or right-to-left) |
-| `gap` | `em(1.25)` | Cross-axis gap between sibling nodes in the same rank |
-| `rank-gap` | `em(2.4)` | Main-axis gap between consecutive ranks |
-| `channel-gap` | `em(1.8)` | Spacing between parallel outer bypass corridors |
-| `border-radius` | `em(0.5)` | Default orthogonal bend radius, and outer frame radius when bordered |
-| `padding` | `0` | Outer frame padding, as in **Box** |
-| `background` | — | Outer background paint |
-| `border-width` / `border-color` | `0` / `"theme:border"` | Outer inside border |
-| `clip` | `false` | Clip painting to the outer frame |
+| `children` | — | Identified elements, [Cluster](networks.md#Cluster) groups and [Edge](networks.md#Edge) connections |
+| `direction` | `"vertical"` | Progress vertically (`"v"`) or horizontally (`"horizontal"`, `"h"`) |
+| `reverse` | `false` | Progress from bottom to top or right to left |
+| `gap` | `em(1.25)` | Minimum space between siblings across the flow |
+| `rank-gap` | `em(2.4)` | Minimum space between ranks along the flow |
+| `channel-gap` | `em(1.8)` | Space between outer routes |
+| `edge-radius` | `em(0.5)` | Corner radius for routed edges |
+| `edge-gap` | `px(2)` | Distance between node outlines and arrow endpoints |
+| `edge-curve` | `false` | Draw splines through the route |
+| `align` | `"start"` | Position the diagram inside a larger allocation |
+| `padding`, `background`, `border-*`, `clip` | As in **Box** | Decorate the outer frame |
 
-**Flow** measures its node subtrees and edge labels first, assigns hierarchical
-ranks from [Edge](networks.md#Edge) topology, packs [Cluster](networks.md#Cluster) subgraphs,
-and routes obstacle-avoiding connections automatically. Like [Node](networks.md#Node)
-inside [Network](networks.md#Network), any element with a nonempty `id` is a node,
-including rich cards containing [Latex](math.md#Latex) formulas or [Plot](plotting.md#Plot)
-charts.
+**Flow** lays out a directed graph. Give each node an `id` and connect the IDs
+with edges. [Node](networks.md#Node) provides a simple framed label. A card, a formula,
+a chart or a nested Flow can serve as a node too.
 
-Feedback cycles are broken automatically during rank assignment while retaining
-their authored edge directions and arrowheads. Edges spanning adjacent ranks
-distribute their attachment ports along the facing boundaries; edges spanning
-multiple ranks or carrying an explicit `side` route cleanly through staggered
-outer bypass corridors without crossing intermediate nodes.
+Flow measures the nodes at their natural sizes and assigns them to ranks
+from their connections. Set `rank` on a Node to choose its level explicitly.
+A feedback edge keeps its authored direction and arrowhead. Reversing the
+flow reverses the order of the ranks.
 
-Configure shared edge defaults with `edge-*` scoped props such as `edge-radius`,
-`edge-curve`, or `edge-head-size`; individual edges override them. Like Network,
-each Flow establishes its own ID scope: giving a nested Flow an `id` makes it a
-single node of an enclosing Flow or Network while keeping its inner IDs private.
+Each cluster reserves a band across the ranks its members occupy. Titles
+and edge labels participate in sizing. Parallel labels have separate slots
+between ranks. A long edge travels around the outside of the diagram. Use
+`side="left"` or `"right"` for a vertical flow, or `"top"` or `"bottom"`
+for a horizontal flow, to choose a bypass. Routes can cross one another.
+
+Use `edge-*` props for shared defaults. For instance, `edge-radius={0}`
+makes sharp turns while `border-radius` controls the outer frame. Each edge
+can override the defaults with its own `radius`, `head-size`, `stroke` and
+other arrow options.
+
+Fractional `gap` and `channel-gap` use the established inner dimension across
+the flow. Fractional `rank-gap` uses the dimension along it. With natural
+dimensions, use px or em lengths. Set `fit` on the Flow to shrink the entire
+diagram to fit an offer.
+
+A nested Flow has its own ID scope. Its `id` identifies the whole diagram in
+the enclosing Flow or [Network](networks.md#Network). Use Network when you want
+explicit positions or intermediate edge points.
 
 <a id="Flow-example"></a>
 
@@ -309,6 +329,7 @@ provide; it does not automatically arrange nodes or avoid intervening obstacles.
 | Property | Default | Meaning |
 |---|---|---|
 | `id` | — | Nonempty identifier used by edges, as on any other element |
+| `rank` | Automatic | Nonnegative integer level in [Flow](networks.md#Flow) |
 | `pos` | `[0, 0]` | Position in the parent coordinate system |
 | `anchor` | `"center"` | Point of the allocated node placed at `pos` |
 | `width` | Content-sized | Measure the label; a length sets a wrapping width |
@@ -331,7 +352,9 @@ including math and text stacks, keep their ordinary layout behavior.
 piping: `text-justify` sets `justify`, and `text-font-size` sets `font-size`.
 
 The `id` is optional for a standalone node, and required to reference it from an
-[Edge](networks.md#Edge). IDs must be unique within the enclosing [Network](networks.md#Network).
+[Edge](networks.md#Edge). IDs must be unique within the enclosing [Network](networks.md#Network)
+or [Flow](networks.md#Flow). Flow determines positions from edges. Nodes with the
+same explicit rank share a row or column. Empty ranks use no space.
 In Network, `pos` contains Cartesian data coordinates; in **Group** it contains local lengths.
 When wrapping a Node in **Rotate** or another container, put `pos` and `anchor`
 on the wrapper to position the whole result.
